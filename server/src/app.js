@@ -1,0 +1,60 @@
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import swaggerUi from 'swagger-ui-express';
+
+import { apiLimiter, corsMiddleware, helmetMiddleware, sanitizeMiddleware } from './middleware/security.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { authRoutes } from './routes/authRoutes.js';
+import { projectRoutes } from './routes/projectRoutes.js';
+import { dashboardRoutes } from './routes/dashboardRoutes.js';
+import { proxyRoutes } from './routes/proxyRoutes.js';
+import { toolRoutes } from './routes/toolRoutes.js';
+import { userRoutes } from './routes/userRoutes.js';
+import { requestRoutes } from './routes/requestRoutes.js';
+import { responseRoutes } from './routes/responseRoutes.js';
+import { scanRoutes } from './routes/scanRoutes.js';
+import { reportRoutes } from './routes/reportRoutes.js';
+import { apiTokenRoutes } from './routes/apiTokenRoutes.js';
+import { workspaceRoutes } from './routes/workspaceRoutes.js';
+import { collectionRoutes } from './routes/collectionRoutes.js';
+import { notificationRoutes } from './routes/notificationRoutes.js';
+import { activityRoutes } from './routes/activityRoutes.js';
+import { scopeRoutes } from './routes/scopeRoutes.js';
+import { siteMapRoutes } from './routes/siteMapRoutes.js';
+import { healthRoutes } from './routes/healthRoutes.js';
+import { swaggerSpec } from './config/swagger.js';
+
+export const app = express();
+
+
+app.use(helmetMiddleware);
+app.use(corsMiddleware);
+app.use(apiLimiter);
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+app.use(cookieParser());
+app.use(sanitizeMiddleware);
+app.use(morgan('combined'));
+
+app.use('/api/v1', healthRoutes);
+app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/projects', projectRoutes);
+app.use('/api/v1/requests', requestRoutes);
+app.use('/api/v1/responses', responseRoutes);
+app.use('/api/v1/scans', scanRoutes);
+app.use('/api/v1/reports', reportRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1/proxy', proxyRoutes);
+app.use('/api/v1/tools', toolRoutes);
+app.use('/api/v1/api-tokens', apiTokenRoutes);
+app.use('/api/v1/workspaces', workspaceRoutes);
+app.use('/api/v1/collections', collectionRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
+app.use('/api/v1/activity', activityRoutes);
+app.use('/api/v1/scope', scopeRoutes);
+app.use('/api/v1/sitemap', siteMapRoutes);
+app.use(notFound);
+app.use(errorHandler);

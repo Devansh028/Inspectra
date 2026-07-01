@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  inspectra-db:
+    ports:
+      - "27017:27017"
+    # Keep data transient or map to local path for dev
+    volumes:
+      - ./mongodb_data:/data/db
+
+  inspectra-redis:
+    ports:
+      - "6379:6379"
+
+  inspectra-server:
+    build:
+      context: ./server
+      target: builder
+    command: ["npm", "run", "dev"]
+    volumes:
+      - ./server/src:/usr/src/app/src
+    environment:
+      - NODE_ENV=development
+      - PORT=5000
+    ports:
+      - "5000:5000"
+
+  inspectra-client:
+    build:
+      context: ./client
+      target: build
+    command: ["npm", "run", "dev", "--", "--host"]
+    volumes:
+      - ./client/src:/usr/src/app/src
+    environment:
+      - NODE_ENV=development
+    ports:
+      - "5173:5173"
